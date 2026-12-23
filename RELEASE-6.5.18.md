@@ -1,65 +1,57 @@
-# Account Manager Pro 6.5.18 - internal signed release candidate
+# Account Manager Pro 6.5.18
 
-6.5.18 is based on the 6.5.17 Windows release. It contains changes to the automatic updater, update signing tools, Mullvad route verification, localization handling and release automation. **This archive includes a rebuilt, Authenticode-signed Windows installer and portable package** produced from this source with the existing self-signed certificate. This is an **internal signed release candidate, not a public release**.
+**Release type:** Internal release candidate  
+**Build version:** 6.5.18  
+**Signing:** Self-signed Authenticode certificate (`CN=Account Manager Pro`)
 
-The previous report that the 6.5.18 launch check timed out is attributed to the automation environment's app-access prompt timing out before it could operate the application. It was not a recorded application exception. In the follow-up pass the rebuilt 6.5.18 app was actually launched and exercised on Windows 11 with an isolated `AMP_DATA_DIR`: visible/responsive main window, backend snapshot readiness, duplicate-launch handoff, clean exit and backend shutdown all passed. Fresh install, in-place repair/reinstall, silent uninstall with user-data sentinel preservation, reinstall and a second uninstall also passed. Clean Windows 10/11 VM and separate-profile checks remain manual gates; no live-data profile was touched.
+> **Status:** This build is not yet approved as a stable public customer release. The remaining validation work is listed below. Do not describe the update service, clean-machine coverage or accessibility review as complete until the corresponding checks have actually passed.
 
-## Included artifacts
+## Highlights
 
-- `Account Manager Pro 6.5.18 Setup.exe` - per-user installer, signed by `CN=Account Manager Pro`.
-- `Account Manager Pro 6.5.18 Portable.zip` - 530-entry portable payload (including the signed payload manifest and its detached signature). The ZIP container is covered by `SHA256SUMS.txt`; its first-party PE files are Authenticode signed.
-- `AccountManagerPro-CodeSigning.cer` - public self-signed certificate only.
-- Customer documentation/policies and `SHA256SUMS.txt` covering every release-root asset except the checksum file itself.
+- Adds signed update-manifest generation and an opt-in GitHub release-feed publishing workflow. Automatic updates remain inactive until a production feed is configured and verified.
+- Waits for the updated application to report that its backend is ready. If startup fails, the updater restores the previous application directory and preserves the failed directory for investigation.
+- Adds a guarded manual update-recovery path and prevents another update while an unresolved backup remains.
+- Adds live Mullvad CLI and route-endpoint checks, with a Windows test script. Live verification still requires testing on a Windows system with Mullvad installed and connected.
+- Improves launch settings. Users can keep Account Manager Pro open after launching a browser and allow multiple accounts to run at the same time. Both options are enabled by default; simultaneous profiles use the same verified VPN route.
+- Makes workspace tab changes respond immediately using the latest cached snapshot while refreshed process information loads in the background.
+- Expands WinUI localization and accessibility names, with coverage tools for nine interface locales.
+- Adds or improves Task Queue controls, continuation handoff review, health checks, diagnostics, proxy settings and browser/VPN tools.
+- Improves release artifact auditing, checksum verification, payload integrity checks and signing coverage.
 
-The public certificate values are:
+## Interface languages
 
-| Value | Expected |
-| --- | --- |
-| Subject and issuer | `CN=Account Manager Pro` (self-signed) |
-| SHA-1 thumbprint | `8468A3464E7325CD3113661EAB41B4E810241C33` |
-| SHA-256 certificate/DER fingerprint and `.cer` file SHA-256 | `7f0596650461548e178406368d4e9ad758de11b18e3801e4c7aa1581b0f11179` |
-| Validity (UTC) | 2026-12-22 to 2029-12-22 |
+The static WinUI resource catalogs cover nine locales: English, German, French, Italian, Spanish, Brazilian Portuguese, Japanese, Korean and Simplified Chinese. The source-string coverage check reports 249 of 249 strings for each locale.
 
-This is a deliberate no-paid-certificate choice. Windows does not trust the certificate by default; after a user explicitly trusts it for their Windows account, the signature can be verified, but it is not a CA-backed publisher identity and creates no SmartScreen reputation. SmartScreen may still warn. Users are never instructed to disable Defender or SmartScreen. Only the public `.cer` is distributed. The PFX, private signing key, password and any private update key are never included in source, releases, installers, portable ZIPs or the app and must never be shared.
+That coverage result does not mean every runtime message is translated. Some dynamic C# and backend status/count messages still fall back to English. Native-speaker review and visual review of translated layouts remain outstanding.
 
-## Changes in this pass
+## Signing and download verification
 
-- Corrected the outdated "source-only validation candidate" wording and refreshed README, INSTALLATION, BUILDING, DEPLOYMENT-READINESS, PUBLIC-RELEASE, GITHUB-SETUP, SECURITY, PROTECTION, UPDATE-FEED, CHANGELOG and localization status documentation. Added the exact certificate SHA-1/SHA-256 fingerprints and user-facing checksum, Authenticode, fingerprint-inspection, optional current-user trust and SmartScreen explanations.
-- Hardened signing: `Account Manager Pro.dll` is now Authenticode-signed in addition to the backend, main EXE and installer. All PE files (EXE/DLL/WinMD) in the payload must have a valid signature; first-party files and the installer must match the pinned certificate. Vendor runtime binaries keep their original signatures. The signature verifier was rewritten to enforce this.
-- Added a per-build ECDSA P-256 payload-manifest signing key. Its public key is embedded in the application assembly; its ephemeral private key exists only in the ignored `.build-temp` workspace and is deleted after signing `app-integrity.json` into `app-integrity.sig`. Startup and staged updates verify the exact manifest signature, the pinned publisher binding, every file size/hash and reject unexpected/missing files. This key is not a production update-signing key.
-- Added strict `tools/verify_release_checksums.py` (missing/modified/unexpected files, unexpected directories, malformed/duplicate/traversal entries) and `tools/audit_release_artifacts.py` (certificate fingerprint, required assets, private-key/source/debug scan, portable manifest coverage). The signed release builder and tagged release workflow run them and fail closed.
-- Fixed the release workflow so the public `.cer` is included in the uploaded/published asset list. Added final checksum and tagged-artifact audit steps.
-- Fixed the automatic-update rollback scripts/transaction service to preserve a failed new application folder as `*.failed-update-*` instead of deleting it, while restoring the previous application directory. User data under `%LOCALAPPDATA%\AccountManagerPro` is never touched by rollback/uninstall.
-- Added `tests/dotnet/ReleaseTests`, which compiles the real C# `UpdateManifestVerifier` and `TransactionalUpdateService` and tests valid/tampered manifests and signatures, unknown/wrong keys, malformed encoding, downgrade/same-version/floor policies, channel mismatch, non-HTTPS/credential URLs, malformed hash/size, modified/missing package and transactional rollback.
-- Hardened update manifest validation (missing/empty key IDs, blank URLs/channels, credential-bearing package URLs) and config validation.
-- Reworked Mullvad verification: bounded CLI execution with clear errors for missing CLI, timeout, non-zero exit and disconnected states; requires `mullvad split-tunnel get` to report disabled; requires the official `https://am.i.mullvad.net/json` result to confirm `mullvad_exit_ip=true` and a public IP; requires the independent public IPv4 check to agree. Tools' "Check VPN route" now checks the configured VPN policy (Proton, Windows VPN, Mullvad or explicit direct) instead of always checking Proton. Mocked tests cover these paths; live Mullvad verification was not possible here.
-- Completed the static XAML catalog for all nine supported locales: en, de, fr, it, es, pt-BR, ja, ko and zh-Hans each cover 249/249 source strings (100%), including primary pages, important dialogs, menus, tooltips and explicit accessibility labels. Added missing accessible names to seven list/text controls and a static accessibility-name audit. Fixed non-ASCII key decoding in the coverage tool and the translator CSV to contain actual translations, page names and honest `needs-native-review` status. Dynamic C#/backend strings are not covered by the static audit. Every locale was reviewed in the running application during this pass; native-speaker review, runtime layout review and dynamic-string localization remain open. No claim of Narrator/NVDA or live VPN testing is made.
-- Improved `tools/Smoke-Test-InstalledApp.ps1`: checks process exit, visible/responsive main window, per-PID `Main window loaded` and `Backend snapshot ready` log lines, duplicate launch exit 0/handoff, normal close, exit code 0 and per-PID `Backend shutdown complete`; refuses to run if another instance is already open. Added a `Main window loaded` startup diagnostic.
-- Added static accessibility audit to local validation and CI. Extended CI dependency/static-analysis coverage for the new tools and added the C# harness to the Windows test workflow.
-- Dependency audit fixes: upgraded the test/tool cryptography pin to 51.0.1 and removed the retired Classic tray-only pystray/Pillow packages from the compiled backend/build pins (Nuitka now excludes those imports). The pinned build/test requirements pass pip-audit; no vulnerable Pillow package is shipped.
-- Added isolated `AMP_DATA_DIR` support across the WinUI app paths and passed it to the embedded backend; `Smoke-Test-InstalledApp.ps1 -DataRoot` and `Test-InstallerLifecycle.ps1` use it for non-destructive live testing. Fixed the installed-app integrity check to ignore Inno Setup's generated `uninsNNN.exe/.dat/.msg` files (which previously forced a legitimate installed app into secure recovery), and fixed the updater PowerShell helper to run from the parent directory so it can rename the active app directory.
-- Tested the real Windows 11 installer lifecycle: fresh per-user install, Authenticode verification, installed-app smoke (two launches), in-place repair, silent uninstall, reinstall, smoke and second uninstall; a sentinel in the existing `%LOCALAPPDATA%\AccountManagerPro` survived every step. The lifecycle script and data-root parameters are included for repeatable runs.
-- Generated the production ECDSA P-256 update key (`amp-update-2026-12`) outside the repository in a user-restricted signing directory, plus a DPAPI-encrypted recovery backup and the recovery test helper. Added an HTTPS-feed pin option for internal servers (`AMP_UPDATE_TLS_SHA256_PINS`) with standard public-CA validation remaining the default. Ran `tools/run_update_feed_e2e.py` against the real signed app: invalid signature, modified manifest payload, modified package and downgrade were rejected; signed 6.5.18→6.5.19 update succeeded with backend-ready acknowledgement and backup/journal cleanup; a signed 6.5.20 failed-launch package was automatically rolled back to 6.5.19, the bad directory preserved as `*.failed-update-*`, backup consumed and data intact. C# tests also passed key-transition/removal rotation and DPAPI recovery was verified. Public production feed hosting/GitHub secret deployment is still an operational gate.
-- Reviewed all nine locales in the running application across the six primary pages using Windows UI Automation, fixed immediate page-localization timing, and confirmed the generated static translations render. Dynamic status/count strings (for example zero-count summaries and service status text) still fall back to English, and native-speaker visual/layout review remains open.
-- Uses the full `ldbtrades` brand in the WinUI and Classic credit lines and in all eight translated credits; the old short credit is removed from user-visible copy.
-- Makes tab switching immediate with a stale-while-revalidate snapshot cache and background refresh. Adds Settings → Launch behavior with "Keep Account Manager open after launching a browser" and "Allow multiple accounts to run at the same time" enabled by default (both persisted; disabling multiple-profile mode restores the one-profile guard). Adds the AI-assistance disclosure to the README.
+The installer and first-party application binaries use a self-signed certificate with subject `CN=Account Manager Pro`. It is not issued by a public certificate authority and does not provide CA-backed publisher identity or SmartScreen reputation.
 
-## Automated validation in this pass
+- SHA-1 thumbprint: `8468A3464E7325CD3113661EAB41B4E810241C33`
+- SHA-256 certificate fingerprint and `.cer` file hash: `7f0596650461548e178406368d4e9ad758de11b18e3801e4c7aa1581b0f11179`
+- Validity: 2026-12-22 through 2029-12-22 (UTC)
 
-The exact commands, pass/fail counts and environmental limits are in [TEST-REPORT-6.5.18.md](TEST-REPORT-6.5.18.md). In summary, the pass ran the Python unit suite, the compiled C# update/rollback harness, Python compileall, release metadata checks, reproducible-input checks, localization coverage, static accessibility audit, XML/XAML and WinUI resource checks, workflow YAML parsing, dependency vulnerability/static-analysis commands where available, secret scans, SHA-256 verification, ZIP integrity/parity checks and Windows Authenticode/fingerprint checks. Any check that could not be run or failed is listed there without being counted as a pass.
+Only the public certificate is distributed. Never distribute a PFX, private signing key or signing-key password. Verify all downloads against `SHA256SUMS.txt` and compare the certificate fingerprint before making a trust decision. See [INSTALLATION.md](INSTALLATION.md) for the PowerShell commands and the implications of trusting a self-signed certificate.
 
-The Windows binaries in `release/` were rebuilt from the final source in this pass with the existing self-signed certificate. `release/SHA256SUMS.txt` is the authoritative checksum list. The exact installer/portable hashes and any remaining unrun checks are recorded in the test report and are reproducible by rerunning the scripts.
+## Validation summary
 
-## Remaining gates before a public release
+The maintainer's 6.5.18 readiness pass reports automated checks across Python tests, the C# update/rollback harness, Python compilation, release metadata, localization coverage, static accessibility checks, XAML/resources, workflow configuration, dependency checks, secret scanning, checksums, ZIP integrity and Windows signature checks.
 
-1. Run clean Windows 10 and a separate clean Windows 11 VM install/launch/repair/uninstall checks against the rebuilt 6.5.18 artifacts. This pass ran the real lifecycle on this Windows 11 machine with isolated test data; it is not a clean-OS/clean-user test.
-2. Run 6.5.17-to-6.5.18 upgrade, rollback, re-upgrade, repair, uninstall and data-retention checks against the actual previously published 6.5.17 installer. The repository workflow prepares this, but it has not executed here.
-3. Host the production signed HTTPS feed at a stable public URL, add `UPDATE_SIGNING_PRIVATE_KEY_PEM`/`UPDATE_SIGNING_KEY_ID` to the protected GitHub environment and test the hosted feed plus cancellation/re-upgrade. The local pinned HTTPS feed and production signing key passed the update/rollback matrix; no public feed URL or GitHub secret is live in this archive.
-5. Complete native-speaker review for all eight non-English locales and review dynamic strings and long-text layout at runtime. Static catalogs are complete, but dynamic C#/backend strings remain untranslated.
-6. Complete the Narrator/NVDA, keyboard focus-order, high-contrast and 100%/150%/200% display-scaling manual plan. Static accessible-name audit is not screen-reader testing.
-7. Run `tools\Test-MullvadLive.ps1` on a Windows machine with Mullvad installed and connected. Live VPN/route verification was not possible here.
-8. Connect the source to a private GitHub repository, configure rulesets/CODEOWNERS/environments/secrets, run actual CI, then create a protected GPG-signed tag and complete the public release checklist. No remote, tag, CI run or public release is created by this pass.
+These results are not a substitute for independent testing on clean Windows installations. Consult the maintainer's internal test report for command output and detailed limitations; that internal report is not included in this public distribution package. Do not infer that a check passed unless its result is available and recorded.
 
-## Release status
+## Remaining work before stable public release
 
-6.5.18 is an **internal self-signed release candidate**. Do not publish it as a customer release or claim the public feed is live, all dynamic/UI strings or native-speaker localization are complete, screen-reader support passed, live Mullvad verification passed, clean-Windows-10/separate-VM testing passed or the manually hosted/GitHub release pipeline ran. Do not describe the publisher as publicly trusted and do not buy a certificate service to change this release's stated trust model.
+1. Complete clean Windows 10 and separate clean Windows 11 installation, launch, repair and uninstall tests.
+2. Test upgrade from the actual 6.5.17 installer, including rollback, re-upgrade, repair, uninstall and data retention.
+3. Configure and test the production signed HTTPS update feed and its protected signing configuration. The local test feed does not mean a public feed is live.
+4. Complete native-speaker review of the eight non-English locales, translate remaining dynamic strings and check long-text layouts.
+5. Complete manual Narrator/NVDA, keyboard focus-order, high-contrast and 100%, 150% and 200% display-scaling checks. Static accessible-name checks are not screen-reader testing.
+6. Run the live Mullvad verification script on a Windows machine with Mullvad installed and connected.
+7. Verify repository protections, release permissions, CI results and the approved release workflow before publishing a stable customer release.
+
+## Known trust limitations
+
+Windows may display an Unknown Publisher or SmartScreen warning because this build uses a self-signed certificate and has no established download reputation. Do not disable Defender or SmartScreen to bypass a warning. If the certificate fingerprint or file checksums do not match, do not run the build.
+
+Account Manager Pro does not provide a VPN, guarantee anonymity or replace the VPN provider's own connection and kill-switch controls. Browser verification challenges must be completed by the user; the Browser Assistant does not bypass them.
