@@ -38,6 +38,16 @@ Manage separate browser profiles, check connection state, organize account activ
 
 The Browser Assistant can fill a saved email address on supported sign-in pages and provide Task Queue signals. It does not read or store account passwords. CAPTCHA and other verification challenges must be completed by you.
 
+## Screenshots
+
+These screenshots show the real 6.5.18 Windows build running with demonstration data only. No real accounts, browser profiles or diagnostic data are shown.
+
+| Dashboard | Accounts |
+| --- | --- |
+| [![Dashboard with demo accounts and recent activity](screenshots/dashboard.png)](screenshots/dashboard.png) | [![Accounts page with ready and cooling-down demo profiles](screenshots/accounts.png)](screenshots/accounts.png) |
+| **Task Queue** | **Settings** |
+| [![Task Queue with saved demo prompts](screenshots/task-queue.png)](screenshots/task-queue.png) | [![Settings page with language, appearance and launch options](screenshots/settings.png)](screenshots/settings.png) |
+
 ## Download
 
 Get the files from the [**v6.5.18 GitHub Release**](https://github.com/ldbtrades/account-manager-pro/releases/tag/v6.5.18).

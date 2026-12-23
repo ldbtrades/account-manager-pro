@@ -52,6 +52,10 @@ jobs:
               "THIRD_PARTY_NOTICES.txt",
               "SHA256SUMS.txt",
               "assets/account-manager-pro.png",
+              "screenshots/dashboard.png",
+              "screenshots/accounts.png",
+              "screenshots/task-queue.png",
+              "screenshots/settings.png",
           ]
           for name in required:
               if not (root / name).is_file():
@@ -123,6 +127,10 @@ jobs:
                       errors.append(
                           f"assets/account-manager-pro.png must be 256x256, found {width}x{height}"
                       )
+
+          for name in sorted(item for item in required if item.startswith("screenshots/")):
+              if (root / name).is_file() and not (root / name).read_bytes().startswith(b"\x89PNG\r\n\x1a\n"):
+                  errors.append(f"{name} is not a PNG file")
 
           for document in ("README.md", "INSTALLATION.md"):
               if (root / document).is_file() and version not in (root / document).read_text(encoding="utf-8"):
