@@ -1,0 +1,20 @@
+{
+  "repository": "ldbtrades/account-manager-pro",
+  "release_tag": "v6.5.18",
+  "asset_sha256": {
+    "Account.Manager.Pro.6.5.18.Portable.zip": "b69abe032c9b9ffe7c2b2f3e8e6148c0096a4813399db0c5c06e78ee00300042",
+    "Account.Manager.Pro.6.5.18.Setup.exe": "882aa22061b24cf914477402a79c1f8282f4bef966a885753d206b155acc6c1d",
+    "AccountManagerPro-CodeSigning.cer": "7f0596650461548e178406368d4e9ad758de11b18e3801e4c7aa1581b0f11179",
+    "CHANGELOG.txt": "0b8e59bc11c5dd31cff63e33978d66d67144761b5cc3c892eb5dbd371154cae1",
+    "EULA.txt": "895ca2b1ded36589611f7414425aeb068f20ac03cbd2ea709d36f49a5c3a7bc3",
+    "INSTALLATION.md": "638e8d86d1c6ef4af35791c15e1dc85d1fc7c84fbec35996a9f802579f4e4c33",
+    "LICENSE.txt": "da76faf96d87e23f3507a457070468bc9a6365da203aed7be227d513a94e02db",
+    "README.md": "e2a97cbbffa071e892f60aa8e656972f86de9178b884fefee5cab5c14f1c43c9",
+    "RELEASE-6.5.18.md": "616d66a25203c01eeeb4232115e24e1ae846d0e2bdbd599749fae9451b6d66fc",
+    "SECURITY.md": "d54305fcfa82b50428d4c505cec8491df12d0f65e350c59ab40ca254be5bf525",
+    "THIRD_PARTY_NOTICES.txt": "4c89a4d3d91493c3804addfcf4a38f75717177217fbb6974b0dbe5443af6403e"
+  },
+  "sha256_manifest_sha256": "50152e2630fea41cb06ea86f92a0deac31d274f191386a6f8d172417e9037aed",
+  "README_sha256": "e2a97cbbffa071e892f60aa8e656972f86de9178b884fefee5cab5c14f1c43c9",
+  "INSTALLATION_sha256": "638e8d86d1c6ef4af35791c15e1dc85d1fc7c84fbec35996a9f802579f4e4c33"
+}

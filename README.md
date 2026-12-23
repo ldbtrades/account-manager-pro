@@ -1,5 +1,7 @@
 <div align="center">
 
+<p><img src="assets/account-manager-pro.png" alt="Account Manager Pro application icon" width="112"></p>
+
 # Account Manager Pro
 
 **A Windows desktop workspace for account entries, browser profiles and controlled launches.**
@@ -9,7 +11,7 @@ Manage separate browser profiles, check connection state, organize account activ
 [**View the 6.5.18 release candidate**](https://github.com/ldbtrades/account-manager-pro/releases/tag/v6.5.18) · [Installation guide](INSTALLATION.md) · [Security policy](SECURITY.md)
 
 ![Windows 10 and 11](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D4?logo=windows&logoColor=white)
-![Published tag](https://img.shields.io/badge/tag-v6.5.18-blue)
+![Pre-release](https://img.shields.io/badge/release-v6.5.18%20prerelease-orange)
 ![Licence](https://img.shields.io/badge/licence-Proprietary-6f42c1)
 
 </div>
@@ -19,7 +21,7 @@ Manage separate browser profiles, check connection state, organize account activ
 ## Release status
 
 > [!WARNING]
-> **Version 6.5.18 is an internal release candidate, not an approved stable release.** The GitHub release page currently labels `v6.5.18` as a regular release, while the accompanying release notes classify it as a candidate. Treat it as a test build until the release metadata is corrected and the remaining validation work is complete.
+> **Version 6.5.18 is published as a prerelease candidate, not an approved stable release.** Treat it as a test build until the remaining validation work in the release notes is complete.
 >
 > The build uses a self-signed code-signing certificate. Windows may show an Unknown Publisher or SmartScreen warning. Read [RELEASE-6.5.18.md](RELEASE-6.5.18.md) before installing it.
 
@@ -42,8 +44,8 @@ Get the files from the [**v6.5.18 GitHub Release**](https://github.com/ldbtrades
 
 | Asset | Use |
 | --- | --- |
-| **Account Manager Pro 6.5.18 Setup.exe** | Per-user Windows installer. Administrator rights are not normally required. |
-| **Account Manager Pro 6.5.18 Portable.zip** | Extract to a folder where your Windows account has write access, then run `Account Manager Pro.exe`. |
+| **Account.Manager.Pro.6.5.18.Setup.exe** | Per-user Windows installer. Administrator rights are not normally required. |
+| **Account.Manager.Pro.6.5.18.Portable.zip** | Extract to a folder where your Windows account has write access, then run `Account Manager Pro.exe`. |
 | **SHA256SUMS.txt** | SHA-256 hashes for the release files. |
 | **AccountManagerPro-CodeSigning.cer** | Public certificate used to sign this build. |
 

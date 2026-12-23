@@ -72,7 +72,7 @@ Do not trust the certificate if any value differs. Only the public `.cer` is dis
 Check the installer:
 
 ```powershell
-Get-AuthenticodeSignature -LiteralPath '.\Account Manager Pro 6.5.18 Setup.exe' |
+Get-AuthenticodeSignature -LiteralPath '.\Account.Manager.Pro.6.5.18.Setup.exe' |
     Select-Object Status, StatusMessage, @{n='Subject';e={$_.SignerCertificate.Subject}},
                   @{n='Thumbprint';e={$_.SignerCertificate.Thumbprint}}
 ```
@@ -81,7 +81,7 @@ For the portable package, extract it and check the first-party application files
 
 ```powershell
 $portable = Join-Path $env:TEMP 'amp-portable-verify'
-Expand-Archive -LiteralPath '.\Account Manager Pro 6.5.18 Portable.zip' -DestinationPath $portable -Force
+Expand-Archive -LiteralPath '.\Account.Manager.Pro.6.5.18.Portable.zip' -DestinationPath $portable -Force
 foreach ($name in 'Account Manager Pro.exe','Account Manager Pro.dll') {
     Get-AuthenticodeSignature -LiteralPath (Join-Path $portable $name) |
         Select-Object Status, StatusMessage, @{n='Subject';e={$_.SignerCertificate.Subject}},
@@ -107,7 +107,7 @@ SmartScreen may still show a warning because the certificate is self-signed and 
 ## Install with the setup program
 
 1. Verify the downloaded files using the steps above.
-2. Run `Account Manager Pro 6.5.18 Setup.exe`.
+2. Run `Account.Manager.Pro.6.5.18.Setup.exe`.
 3. Review and accept the licence terms if you agree with them.
 4. Keep the default per-user installation location unless you have a specific reason to change it.
 5. Complete setup, then launch Account Manager Pro from the Start menu or the optional desktop shortcut.
@@ -134,7 +134,7 @@ Create a backup before a major upgrade. Keep a separate copy of important accoun
 
 ## Use the portable package
 
-Extract `Account Manager Pro 6.5.18 Portable.zip` to a directory where your Windows account has write access, then run `Account Manager Pro.exe`.
+Extract `Account.Manager.Pro.6.5.18.Portable.zip` to a directory where your Windows account has write access, then run `Account Manager Pro.exe`.
 
 The portable package still stores managed data under `%LOCALAPPDATA%\AccountManagerPro`. It is not a self-contained USB mode. The installer and portable package are intended to contain the same application payload.
 
