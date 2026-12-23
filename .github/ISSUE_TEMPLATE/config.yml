@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability privately
+    url: https://github.com/ldbtrades/account-manager-pro/security/advisories/new
+    about: Suspected vulnerabilities must not be posted publicly. Do not include passwords, session cookies, browser profiles or unredacted diagnostics.
+  - name: Installation and download verification guide
+    url: https://github.com/ldbtrades/account-manager-pro/blob/main/INSTALLATION.md
+    about: Read the instructions for checksum and certificate verification, installation, upgrades, portable use and removal.

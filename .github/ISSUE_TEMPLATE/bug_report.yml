@@ -1,0 +1,64 @@
+name: Bug report
+description: Report a reproducible problem with Account Manager Pro.
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include passwords, browser profiles, cookies, backups, account email addresses, public IP addresses or unredacted logs in a public issue.
+
+        Suspected vulnerabilities must be reported privately as described in SECURITY.md.
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      placeholder: 6.5.18
+    validations:
+      required: true
+  - type: dropdown
+    id: windows
+    attributes:
+      label: Windows version
+      options:
+        - Windows 11
+        - Windows 10
+        - Other / not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package type
+      options:
+        - Setup installer
+        - Portable ZIP
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: List the actions that lead to the issue.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Redacted diagnostic details
+      description: Remove account identifiers, IP addresses, local paths and any session data before sharing.
+    validations:
+      required: false

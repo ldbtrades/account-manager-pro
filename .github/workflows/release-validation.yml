@@ -1,0 +1,248 @@
+name: Repository and release validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  release:
+    types: [published, released, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  RELEASE_TAG: v6.5.18
+
+jobs:
+  documentation:
+    name: Documentation checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validate documentation, links and manifest
+        run: |
+          python3 - <<'PY'
+          import os
+          import pathlib
+          import re
+          import struct
+          import sys
+
+          root = pathlib.Path.cwd()
+          version = os.environ["RELEASE_TAG"].removeprefix("v")
+          errors = []
+
+          required = [
+              "README.md",
+              "INSTALLATION.md",
+              "SECURITY.md",
+              f"RELEASE-{version}.md",
+              "CHANGELOG.txt",
+              "EULA.txt",
+              "LICENSE.txt",
+              "THIRD_PARTY_NOTICES.txt",
+              "SHA256SUMS.txt",
+              "assets/account-manager-pro.png",
+          ]
+          for name in required:
+              if not (root / name).is_file():
+                  errors.append(f"missing required file: {name}")
+
+          link = re.compile(r'(?:\]\(([^)\s]+)(?:\s+"[^"]*")?\)|(?:src|href)="([^"]+)")')
+          for doc in sorted(root.rglob("*.md")):
+              if ".git" in doc.parts:
+                  continue
+              text = doc.read_text(encoding="utf-8")
+              for match in link.finditer(text):
+                  target = match.group(1) or match.group(2)
+                  if not target or re.match(r"^(?:https?:|mailto:|#)", target):
+                      continue
+                  path_part = target.split("#", 1)[0]
+                  if not path_part:
+                      continue
+                  if path_part.startswith("/"):
+                      errors.append(f"{doc.relative_to(root)}: absolute link target {target}")
+                      continue
+                  resolved = (doc.parent / path_part).resolve()
+                  if resolved != root and root not in resolved.parents:
+                      errors.append(f"{doc.relative_to(root)}: link leaves repository: {target}")
+                      continue
+                  if not resolved.exists():
+                      errors.append(f"{doc.relative_to(root)}: missing link target: {target}")
+
+          manifest = {}
+          manifest_path = root / "SHA256SUMS.txt"
+          if manifest_path.is_file():
+              for number, line in enumerate(manifest_path.read_text(encoding="utf-8").splitlines(), 1):
+                  if not line.strip():
+                      continue
+                  match = re.fullmatch(r"([0-9a-f]{64})  (.+)", line)
+                  if not match:
+                      errors.append(f"SHA256SUMS.txt line {number} is not '<sha256>  <name>'")
+                      continue
+                  digest, name = match.groups()
+                  if name in manifest:
+                      errors.append(f"SHA256SUMS.txt lists {name} more than once")
+                  manifest[name] = digest
+
+          expected_assets = {
+              f"Account.Manager.Pro.{version}.Setup.exe",
+              f"Account.Manager.Pro.{version}.Portable.zip",
+              "AccountManagerPro-CodeSigning.cer",
+              "CHANGELOG.txt",
+              "EULA.txt",
+              "INSTALLATION.md",
+              "LICENSE.txt",
+              "README.md",
+              f"RELEASE-{version}.md",
+              "SECURITY.md",
+              "THIRD_PARTY_NOTICES.txt",
+          }
+          for name in sorted(expected_assets - set(manifest)):
+              errors.append(f"SHA256SUMS.txt is missing {name}")
+          for name in sorted(set(manifest) - expected_assets):
+              errors.append(f"SHA256SUMS.txt lists unexpected file {name}")
+
+          icon = root / "assets" / "account-manager-pro.png"
+          if icon.is_file():
+              data = icon.read_bytes()
+              if data[:8] != b"\x89PNG\r\n\x1a\n":
+                  errors.append("assets/account-manager-pro.png is not a PNG file")
+              else:
+                  width, height = struct.unpack(">II", data[16:24])
+                  if (width, height) != (256, 256):
+                      errors.append(
+                          f"assets/account-manager-pro.png must be 256x256, found {width}x{height}"
+                      )
+
+          for document in ("README.md", "INSTALLATION.md"):
+              if (root / document).is_file() and version not in (root / document).read_text(encoding="utf-8"):
+                  errors.append(f"{document} does not mention {version}")
+
+          if errors:
+              print("Repository validation failed:")
+              for error in errors:
+                  print(f" - {error}")
+              sys.exit(1)
+          print(f"Repository documentation and manifest are consistent with v{version}.")
+          PY
+
+  release-assets:
+    name: Published release checksums
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download release assets and verify SHA-256 manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_REPOSITORY: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          import pathlib
+          import sys
+          import tempfile
+          import urllib.request
+
+          repository = os.environ["RELEASE_REPOSITORY"]
+          tag = os.environ["RELEASE_TAG"]
+          token = os.environ["GH_TOKEN"]
+          api = "https://api.github.com"
+          api_headers = {
+              "Authorization": f"Bearer {token}",
+              "Accept": "application/vnd.github+json",
+              "X-GitHub-Api-Version": "2022-11-28",
+              "User-Agent": "account-manager-pro-release-validation",
+          }
+          download_headers = {"User-Agent": "account-manager-pro-release-validation"}
+
+          def read_json(url):
+              request = urllib.request.Request(url, headers=api_headers)
+              with urllib.request.urlopen(request, timeout=60) as response:
+                  return json.load(response)
+
+          def download(url, destination):
+              request = urllib.request.Request(url, headers=download_headers)
+              with urllib.request.urlopen(request, timeout=600) as response, open(destination, "wb") as handle:
+                  while True:
+                      chunk = response.read(1024 * 1024)
+                      if not chunk:
+                          break
+                      handle.write(chunk)
+
+          def sha256(path):
+              digest = hashlib.sha256()
+              with open(path, "rb") as handle:
+                  while True:
+                      chunk = handle.read(1024 * 1024)
+                      if not chunk:
+                          break
+                      digest.update(chunk)
+              return digest.hexdigest()
+
+          release = read_json(f"{api}/repos/{repository}/releases/tags/{tag}")
+          assets = {asset["name"]: asset for asset in release["assets"]}
+          errors = []
+          if release.get("draft"):
+              errors.append("release is a draft and is not publicly downloadable")
+          if "SHA256SUMS.txt" not in assets:
+              print("Release is missing SHA256SUMS.txt")
+              sys.exit(1)
+
+          with tempfile.TemporaryDirectory() as temporary:
+              directory = pathlib.Path(temporary)
+              manifest_path = directory / "SHA256SUMS.txt"
+              download(assets["SHA256SUMS.txt"]["browser_download_url"], manifest_path)
+              manifest_bytes = manifest_path.read_bytes()
+              if manifest_bytes != pathlib.Path("SHA256SUMS.txt").read_bytes():
+                  errors.append("release SHA256SUMS.txt differs from the repository manifest")
+              manifest = {}
+              for number, line in enumerate(manifest_bytes.decode("utf-8").splitlines(), 1):
+                  if not line.strip():
+                      continue
+                  digest, separator, name = line.partition("  ")
+                  if not separator or len(digest) != 64:
+                      errors.append(f"release SHA256SUMS.txt line {number} is invalid")
+                      continue
+                  manifest[name] = digest
+
+              expected = set(assets) - {"SHA256SUMS.txt"}
+              for name in sorted(expected - set(manifest)):
+                  errors.append(f"release asset is not listed in SHA256SUMS.txt: {name}")
+              for name in sorted(set(manifest) - expected):
+                  errors.append(f"SHA256SUMS.txt lists a missing release asset: {name}")
+
+              for name in sorted(set(manifest) & expected):
+                  target = directory / name
+                  print(f"Downloading {name} ...", flush=True)
+                  download(assets[name]["browser_download_url"], target)
+                  actual = sha256(target)
+                  if actual == manifest[name]:
+                      print(f"OK       {name}")
+                  else:
+                      errors.append(f"MISMATCH {name}: manifest {manifest[name]}, downloaded {actual}")
+                  target.unlink()
+
+          if errors:
+              print("Release checksum validation failed:")
+              for error in errors:
+                  print(f" - {error}")
+              sys.exit(1)
+          print(f"All {len(manifest)} release assets match SHA256SUMS.txt for {tag}.")
+          PY
