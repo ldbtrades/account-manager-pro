@@ -44,6 +44,7 @@ jobs:
           required = [
               "README.md",
               "INSTALLATION.md",
+              "LINUX.md",
               "SECURITY.md",
               f"RELEASE-{version}.md",
               "CHANGELOG.txt",
@@ -56,6 +57,8 @@ jobs:
               "screenshots/accounts.png",
               "screenshots/task-queue.png",
               "screenshots/settings.png",
+              "screenshots/linux-accounts.png",
+              "screenshots/linux-task-queue.png",
           ]
           for name in required:
               if not (root / name).is_file():

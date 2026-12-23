@@ -40,7 +40,7 @@ The Browser Assistant can fill a saved email address on supported sign-in pages 
 
 ## Screenshots
 
-These screenshots show the real 6.5.18 Windows build running with demonstration data only. No real accounts, browser profiles or diagnostic data are shown.
+These screenshots show the real 6.5.18 builds running with demonstration data only. No real accounts, browser profiles or diagnostic data are shown. The Windows application is shown first; the Linux desktop preview is shown in its own section below.
 
 | Dashboard | Accounts |
 | --- | --- |
@@ -60,6 +60,14 @@ Get the files from the [**v6.5.18 GitHub Release**](https://github.com/ldbtrades
 | **AccountManagerPro-CodeSigning.cer** | Public certificate used to sign this build. |
 
 The portable package is not a self-contained USB mode. Both installation types store application data under `%LOCALAPPDATA%\AccountManagerPro`.
+
+### Linux desktop preview
+
+A Linux desktop preview is available from the [**v6.5.18-linux.1 prerelease**](https://github.com/ldbtrades/account-manager-pro/releases/tag/v6.5.18-linux.1). It uses the Python/Tk compatibility workspace instead of the WinUI shell. See [LINUX.md](LINUX.md) for download verification, requirements, installation, data locations and known limitations.
+
+| Linux Accounts | Linux Task Queue |
+| --- | --- |
+| [![Linux Accounts workspace with demo accounts](screenshots/linux-accounts.png)](screenshots/linux-accounts.png) | [![Linux Task Queue with saved demo prompts](screenshots/linux-task-queue.png)](screenshots/linux-task-queue.png) |
 
 ## Get started
 
@@ -111,6 +119,7 @@ Importing the certificate is an optional trust decision. The installation guide 
 | Document | Contents |
 | --- | --- |
 | [INSTALLATION.md](INSTALLATION.md) | Download verification, installation, upgrades, portable use, removal and troubleshooting |
+| [LINUX.md](LINUX.md) | Linux desktop preview download, installation, data directory and limitations |
 | [RELEASE-6.5.18.md](RELEASE-6.5.18.md) | Release highlights, signing details, validation results and remaining work |
 | [CHANGELOG.txt](CHANGELOG.txt) | Version history |
 | [SECURITY.md](SECURITY.md) | Private vulnerability reporting and security guidance |
