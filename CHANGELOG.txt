@@ -1,0 +1,81 @@
+Account Manager Pro 6.5.18
+=========================
+
+- Adds signed update-manifest generation and opt-in GitHub release-feed publishing with a dedicated ECDSA P-256 key.
+- Shows the full `ldbtrades` credit consistently in the WinUI sidebar footer, Classic footer and every translated credit.
+- Makes workspace tab switches immediate: pages now show the last cached snapshot instead of waiting for the slow Windows process scan, then refresh in the background and update the visible page when fresh data arrives.
+- Adds Settings → Launch behavior: Keep Account Manager open after launching a browser (on by default) and Allow multiple accounts to run at the same time (on by default). Multiple running profiles share the same verified VPN route; disabling the second option restores the one-profile guard. The success prompt only closes Account Manager when keep-open is explicitly turned off.
+- Adds a README AI-assistance disclosure and updates the release README, localization catalog/template and tests for the new launch settings and snapshot refresh behavior.
+- Waits for backend-ready acknowledgement after an update swap and restores the previous app directory if startup fails.
+- Adds a guarded manual update-recovery script and blocks new updates while an unresolved backup remains.
+- Adds live Mullvad CLI and Mullvad route-endpoint verification with a Windows test script.
+- Expands WinUI localization to content controls, placeholders, toggle labels, menus, tooltips and automation names; adds coverage and CSV review tools.
+- Makes the combined Windows test run reliable: bridge-test temp cleanup retries briefly for the log handle to close, and localization-coverage JSON output is ASCII-safe on cp1252 consoles.
+- Adds a Narrator/NVDA manual test plan and updates GitHub release/upgrade instructions.
+- Refreshes the previous-release workflow to test the published 6.5.17 installer when the public distribution repository is configured.
+- Release-readiness pass: rebuilt and re-signed the 6.5.18 installer and portable package with the existing self-signed certificate; corrected release documentation to describe the included binaries and exact fingerprint, checksum, signature, optional-trust and SmartScreen limits.
+- Hardens release integrity: signs the first-party managed application DLL, signs each build's app-integrity.json with a fresh ephemeral ECDSA P-256 key embedded only as a public key, binds the manifest to the pinned publisher, verifies all PE signatures, and preserves failed update directories instead of deleting them.
+- Adds strict `verify_release_checksums.py` and `audit_release_artifacts.py` scripts (missing/modified/unexpected files, private-key/source files, certificate fingerprint and portable manifest coverage) and wires them into the builder and workflow.
+- Adds a C# update-verifier/transaction test harness and mocked Mullvad CLI/route tests; Mullvad now requires connected status, disabled split tunneling, an official Mullvad exit-IP JSON result and a matching independent public IP; Tools now checks the configured VPN policy instead of always checking Proton.
+- Completes static XAML localization for all nine locales: en, de, fr, it, es, pt-BR, ja, ko and zh-Hans each cover 249/249 source strings including accessibility labels and tooltips; fixes non-ASCII key decoding and the translator CSV to include actual translations, page names and review status. Every locale was reviewed live across the six primary pages; fixed page-navigation translation timing so newly opened pages localize immediately. Native-speaker/visual layout review and dynamic C#/backend status/count strings remain open.
+- Improves the installed-app smoke test to require a visible responsive main window, per-PID startup diagnostics, duplicate-launch handoff, graceful exit code 0 and per-PID backend shutdown.
+- Adds missing accessible names to list and text controls; adds static accessibility audit. Does not replace Narrator/NVDA or live Windows verification.
+- Dependency audit fixes: upgrades the test/tool cryptography pin to 51.0.1 and removes the retired Classic tray-only pystray/Pillow packages from the compiled backend and build pins (Nuitka excludes their imports) after advisories were found; pinned build/test requirements now pass pip-audit.
+- Adds isolated `AMP_DATA_DIR` data-root support for release smoke/update testing and passes it to the embedded backend; the release smoke helper accepts `-DataRoot` and the lifecycle test uses it so existing user data is never used.
+- Fixes installed-app startup: the signed payload integrity check now ignores Inno Setup's post-install `uninsNNN.exe/.dat/.msg` files, which previously caused an installed-but-valid app to enter secure recovery. Verified fresh install, repair/reinstall, silent uninstall, reinstall and uninstall while preserving a user-data sentinel.
+- Fixes the on-exit updater transaction: its PowerShell helper now runs with the parent directory as working directory, so it can rename the active app directory. Adds a certificate-pinned TLS option (`AMP_UPDATE_TLS_SHA256_PINS`) for internal HTTPS feeds. End-to-end tests passed: invalid signature, modified manifest, modified package, downgrade rejection, successful signed 6.5.18→6.5.19 update with backup cleanup, failed-launch 6.5.20 automatic rollback preserving the failed directory, and restored 6.5.19 launch.
+- Generates the production ECDSA P-256 update signing key (`amp-update-2026-12`) outside the repository with a restricted signing directory and a current-user DPAPI-encrypted recovery backup; adds `tools/recover_update_signing_key.py`, C# transition/removal rotation tests and an isolated DPAPI recovery test. The public key is used by a local HTTPS update feed for testing; public feed hosting/GitHub secret deployment is still a manual operational step.
+
+Account Manager Pro 6.5.17
+WinUI completion candidate: retire the Classic runtime from the shipped UI, embedded resources, integrity checks and packaging; add WinUI Task Queue start/pause and handoff confirm/discard, per-account health checks, proxy/VPN/cache tools, diagnostic bundles and signed-update check/cancel; add Proton, Windows VPN, Mullvad and explicit No VPN launch policies; add nine interface language options with persisted shell/Settings localization; add fingerprinted backend cache reuse and a standalone Build-Backend entry point; add accessible names for audited controls; build the self-signed installer and portable package; verify 528 payload files and 529 installed/portable files including the public certificate.
+
+Account Manager Pro 6.5.16
+Release audit fixes: verify app-integrity.json at runtime and during signed startup; integrate signed automatic update checks, HTTPS package download, size/hash and publisher verification, safe extraction, transactional staging and on-exit apply/rollback; document update_config.json and the signed-feed configuration boundary.
+
+Account Manager Pro 6.5.15
+Multi-provider and release hardening: add account provider selection and profile-aware Browser Assistant support for Claude, ChatGPT, Gemini, Kimi, Perplexity, DeepSeek, Microsoft Copilot, Cursor, Qwen Chat and Z.ai (GLM); add Task Queue account-type filters, optional skill mentions such as @research, and provider-aware task dispatch; add release-only payload hardening that strips debug artifacts, verifies signed payloads and writes an app integrity index; refresh tests, documentation and version metadata.
+
+Account Manager Pro 6.5.14
+Browser Assistant onboarding and autofill: add a visible WinUI setup prompt and step-by-step dialog that opens the managed browser's Extensions page and the exact account-specific unpacked folder; add a backend setup action; make email autofill watch delayed and shadow-DOM fields with wider selectors and retry continuously; bump the Browser Assistant to 1.8.0 and extend setup, autofill and documentation coverage.
+
+Account Manager Pro 6.5.13
+Task Queue reliability and release candidate refresh: detect Cloudflare Turnstile challenges in the browser assistant, pause dispatch without bypassing verification, notify the user, and resume only after the challenge clears; show verification state in the Classic and WinUI task views; add a subtle "Made by ldbtrades" credit; make the release builder use the required Python 3.12 interpreter consistently; expand regression and generated-script syntax tests and refresh release-candidate documentation to 6.5.13.
+
+Account Manager Pro 6.5.12
+WinUI reliability: remove the unsupported ItemsStackPanel cache property; fix native C# compile errors and the obsolete Authenticode signer lookup; make the Accounts page safe during XAML load; keep navigation state consistent and fall back to Overview if a saved page cannot open; allow the sidebar navigation to scroll at shorter window heights; replace process-wide DLL search changes with assembly-scoped System32-only P/Invoke resolution. Add regression coverage, refresh dependencies/documentation to the 6.5.12 baseline and remove local build artifacts from the source tree.
+
+Account Manager Pro 6.5.11
+Final polish: redact sensitive values in exception tracebacks and stack dumps; reject symlinked or empty release-manifest inputs; write release metadata atomically; pin GitHub Actions to full commit SHAs and use Node 24-compatible action releases; include the EULA, licence and security policy in public release assets; refresh GitHub maintainer documentation and add regression coverage for release workflow integrity.
+
+Account Manager Pro 6.5.10
+Release integrity and supply-chain controls: reproducible build-input verification, SBOM generation, dependency and secret scanning, signed release metadata, provenance attestations, installer/portable parity checks and Windows release smoke-test automation.
+
+Account Manager Pro 6.5.9
+Backup and recovery: verify-before-publish backups, configurable verified-backup retention, restore latest with safety snapshot and rollback, JSON configuration recovery, interrupted-temp cleanup and backup integrity diagnostics.
+
+Account Manager Pro 6.5.8
+UX and accessibility: persisted window/workspace state, expanded keyboard shortcuts, contextual theme/tools menus, accessible navigation labels, account loading feedback and a more actionable empty state.
+
+Account Manager Pro 6.5.7
+Performance work: cached account search index, debounced filters, stable collection updates, virtualized account-list panel cache and long-session measurement tooling.
+
+Account Manager Pro 6.5.6
+Account workspace: tags, groups, notes, bulk editing and one-level undo; saved filters, all-field search, duplicate detection, health indicators, import preview and structured export.
+
+Account Manager Pro 6.5.5
+Security foundation: signed update-manifest and package-verification primitives, anti-downgrade policy, journaled staged-update swap/rollback, DLL search hardening, child-process validation and expanded security self-test. Unattended updates are not claimed production-ready.
+
+Account Manager Pro 6.5.4
+Local data protection: Windows DPAPI protection for the application-owned browser bridge token, migration from a valid legacy plaintext token and fail-closed handling of protected-secret errors.
+
+Account Manager Pro 6.5.3
+Security and diagnostics: redact email addresses, IPv4 addresses, common credential fields and URL user-info in diagnostic logs; add dependency vulnerability audits and repository-history secret scanning.
+
+Account Manager Pro 6.5.2
+Runtime authenticity and release governance: Authenticode trust verification for signed production builds, verification of embedded runtimes, a Settings security self-test, a production-release environment gate and maintainer release-protection guidance.
+
+Account Manager Pro 6.5.1
+Maintenance: fix quick-action picker preselection, correct the installer upgrade fixture, clarify on-demand process metrics and refresh source-level verification.
+
+Account Manager Pro 6.5.0
+Account workflow and diagnostics: one-step undo for the most recent account removal, backend-enforced safe mode, Ctrl+K quick actions and on-demand process diagnostics.

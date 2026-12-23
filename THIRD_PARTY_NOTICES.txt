@@ -1,0 +1,27 @@
+ACCOUNT MANAGER PRO — THIRD-PARTY COMPONENT NOTICES
+
+The Windows executable bundles or may bundle the runtime components listed below.
+Their licences remain applicable to those components and are not replaced by the
+Account Manager Pro EULA or proprietary notice.
+
+- pystray 0.19.5 — LGPL-3.0-or-later
+  https://github.com/moses-palmer/pystray
+  https://www.gnu.org/licenses/lgpl-3.0.html
+
+- Pillow 13.0.0 — MIT-CMU
+  https://github.com/python-pillow/Pillow
+
+- pywin32 312 — Python Software Foundation License (PSF)
+  https://github.com/mhammond/pywin32
+
+- Winotify 1.1.0 — MIT
+  https://github.com/versa-syahptr/winotify
+
+Build-only tools (not application features) are pinned in packaging/requirements-build.txt:
+Nuitka 4.4.4, ordered-set 4.1.0, zstandard 0.26.0 and six 1.17.0. Consult each
+upstream distribution for its licence and notices. Build tools are not included as
+standalone applications in the installer.
+
+This notice is a summary, not a replacement for the full licence texts distributed by
+the component authors. If redistribution terms for a bundled component change, update
+this file and include any required licence text or source offer before publishing.

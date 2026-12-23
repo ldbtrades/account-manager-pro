@@ -1,0 +1,17 @@
+ACCOUNT MANAGER PRO — PROPRIETARY SOFTWARE
+
+Copyright © 2026 ldbtrades. All rights reserved.
+
+Account Manager Pro is proprietary, non-open-source software. The source/build
+repository is private and the public distribution repository contains documentation
+and official compiled release assets only. No source-code, modification, redistribution,
+commercial-use, derivative-work or reuse rights are granted by this notice.
+
+Installation and use of the compiled application are governed by EULA.txt. Except where
+prohibited by applicable law or expressly authorised in writing by the rights holder,
+copying, modifying, reverse engineering, decompiling, disassembling, redistributing or
+creating derivative works from the software is not permitted.
+
+Third-party components remain subject to their own licences. See
+THIRD_PARTY_NOTICES.txt. Nothing in this notice removes rights granted directly by
+those third-party licences.
